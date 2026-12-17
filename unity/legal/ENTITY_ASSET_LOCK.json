@@ -1,0 +1,13 @@
+{
+  "asset_file": "lxh_ghost_final.glb",
+  "size_bytes": 12966028,
+  "sha256": "5de2929de320b1691f0c4293fe3919782f2fd29894cd89ea6d996a38fcf348f6",
+  "license_status": "TO CONFIRM",
+  "public_hosting_allowed": false,
+  "shipping_allowed": false,
+  "source_asset_modified": false,
+  "requires_written_license_confirmation": true,
+  "build_gate": "BuildHyperRealChawl.VerifyEntityHash",
+  "inclusion_flags": ["HV_GHOST_LICENSE_CONFIRMED=1 after written confirmation", "HV_INCLUDE_LOCKED_ENTITY=1"],
+  "last_hash_verified": "2026-12-17"
+}

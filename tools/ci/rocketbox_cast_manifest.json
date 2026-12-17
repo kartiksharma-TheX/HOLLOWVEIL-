@@ -1,0 +1,960 @@
+{
+ "source": "https://github.com/microsoft/Microsoft-Rocketbox",
+ "licence": "MIT, Copyright (c) 2020 Microsoft",
+ "raw": "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/",
+ "avatars": [
+  "Female_Adult_01",
+  "Female_Adult_02",
+  "Female_Adult_03",
+  "Female_Adult_04",
+  "Female_Adult_05",
+  "Female_Adult_06",
+  "Female_Adult_07",
+  "Female_Adult_08",
+  "Male_Adult_01",
+  "Male_Adult_02",
+  "Male_Adult_03",
+  "Male_Adult_04",
+  "Male_Adult_05",
+  "Male_Adult_06",
+  "Male_Adult_07",
+  "Male_Adult_08",
+  "Male_Adult_15",
+  "Male_Adult_19",
+  "Male_Adult_21",
+  "Female_Child_01",
+  "Female_Child_02"
+ ],
+ "files": [
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_crouch_gestic.max.fbx",
+   "size": 4207680,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_crouch_idle.max.fbx",
+   "size": 2108192,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_crouch_in.max.fbx",
+   "size": 1335312,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_crouch_out.max.fbx",
+   "size": 1379472,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_idle_breathe_01.max.fbx",
+   "size": 1379504,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_idle_look_around_01.max.fbx",
+   "size": 1617760,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_idle_neutral_01.max.fbx",
+   "size": 2959360,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/f_sit_chair_idle_neutral_01.max.fbx",
+   "size": 5562720,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/m_crouch_gestic.max.fbx",
+   "size": 2328720,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/m_crouch_idle.max.fbx",
+   "size": 2106496,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/m_idle_breathe_01.max.fbx",
+   "size": 1397280,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/m_idle_look_around_01.max.fbx",
+   "size": 1651456,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/m_idle_neutral_01.max.fbx",
+   "size": 2418544,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_static/m_sit_chair_idle_neutral_01.max.fbx",
+   "size": 5868640,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xy/f_walk_neutral_01.max.fbx",
+   "size": 993792,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xy/f_walk_stroll_01.max.fbx",
+   "size": 1048576,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xy/m_crouch_in.max.fbx",
+   "size": 1634800,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xy/m_crouch_out.max.fbx",
+   "size": 1634608,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xy/m_walk_neutral_01.max.fbx",
+   "size": 994336,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xy/m_walk_stroll_01.max.fbx",
+   "size": 1093264,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/f_sit_down_chair_01.max.fbx",
+   "size": 1725744,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/f_sit_stand_up_chair_01.max.fbx",
+   "size": 1568528,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/f_turn_left_90.max.fbx",
+   "size": 1299280,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/f_turn_right_90.max.fbx",
+   "size": 1299280,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/m_sit_down_chair_01.max.fbx",
+   "size": 1451824,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/m_sit_stand_up_chair_01.max.fbx",
+   "size": 1343856,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/m_turn_left_90.max.fbx",
+   "size": 1299184,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Animations/all_animations_max_motextr_xyz/m_turn_right_90.max.fbx",
+   "size": 1254448,
+   "kind": "anim",
+   "avatar": ""
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Export/Female_Adult_01.fbx",
+   "size": 609152,
+   "kind": "fbx",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_head_normal_wrinkle.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_01/Textures/f001_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Female_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_02/Export/Female_Adult_02.fbx",
+   "size": 580800,
+   "kind": "fbx",
+   "avatar": "Female_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_02/Textures/f002_opacity_color.tga",
+   "size": 4194348,
+   "kind": "color",
+   "avatar": "Female_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_03/Export/Female_Adult_03.fbx",
+   "size": 791312,
+   "kind": "fbx",
+   "avatar": "Female_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_03/Textures/f003_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_03/Textures/f003_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_03/Textures/f003_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_03/Textures/f003_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_03/Textures/f003_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Female_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_04/Export/Female_Adult_04.fbx",
+   "size": 635552,
+   "kind": "fbx",
+   "avatar": "Female_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_04/Textures/f004_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Female_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_05/Export/Female_Adult_05.fbx",
+   "size": 594160,
+   "kind": "fbx",
+   "avatar": "Female_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_05/Textures/f005_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_05/Textures/f005_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_05/Textures/f005_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_05/Textures/f005_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_05/Textures/f005_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Female_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_06/Export/Female_Adult_06.fbx",
+   "size": 529632,
+   "kind": "fbx",
+   "avatar": "Female_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_06/Textures/f202_opacity_color.tga",
+   "size": 4194348,
+   "kind": "color",
+   "avatar": "Female_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_07/Export/Female_Adult_07.fbx",
+   "size": 591744,
+   "kind": "fbx",
+   "avatar": "Female_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_07/Textures/f007_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Female_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_08/Export/Female_Adult_08.fbx",
+   "size": 594640,
+   "kind": "fbx",
+   "avatar": "Female_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Female_Adult_08/Textures/f008_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Female_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_01/Export/Male_Adult_01.fbx",
+   "size": 521472,
+   "kind": "fbx",
+   "avatar": "Male_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_01/Textures/m002_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_01/Textures/m002_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_01/Textures/m002_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_01/Textures/m002_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_01/Textures/m002_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_01"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Export/Male_Adult_02.fbx",
+   "size": 539920,
+   "kind": "fbx",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Textures/m003_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Textures/m003_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Textures/m003_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Textures/m003_head_normal - wr.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Textures/m003_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_02/Textures/m003_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_02"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_03/Export/Male_Adult_03.fbx",
+   "size": 513728,
+   "kind": "fbx",
+   "avatar": "Male_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_03/Textures/m004_opacity_color.tga",
+   "size": 8388652,
+   "kind": "color",
+   "avatar": "Male_Adult_03"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_04/Export/Male_Adult_04.fbx",
+   "size": 571296,
+   "kind": "fbx",
+   "avatar": "Male_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_04/Textures/m006_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_04/Textures/m006_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_04/Textures/m006_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_04/Textures/m006_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_04/Textures/m006_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_04"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_05/Export/Male_Adult_05.fbx",
+   "size": 536496,
+   "kind": "fbx",
+   "avatar": "Male_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_05/Textures/m009_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_05"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_06/Export/Male_Adult_06.fbx",
+   "size": 548576,
+   "kind": "fbx",
+   "avatar": "Male_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_06/Textures/m011_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_06/Textures/m011_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_06/Textures/m011_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_06/Textures/m011_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_06/Textures/m011_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_06"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_07/Export/Male_Adult_07.fbx",
+   "size": 516064,
+   "kind": "fbx",
+   "avatar": "Male_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_07/Textures/m013_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_07"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_08/Export/Male_Adult_08.fbx",
+   "size": 508784,
+   "kind": "fbx",
+   "avatar": "Male_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_08/Textures/m014_opacity_color.tga",
+   "size": 16777260,
+   "kind": "color",
+   "avatar": "Male_Adult_08"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_15/Export/Male_Adult_15.fbx",
+   "size": 532528,
+   "kind": "fbx",
+   "avatar": "Male_Adult_15"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_15"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_15"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_15"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_15/Textures/m204_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_15"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Export/Male_Adult_19.fbx",
+   "size": 522160,
+   "kind": "fbx",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Textures/m250_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Textures/m250_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Textures/m250_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Textures/m250_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Textures/m250_keffiyeh_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_19/Textures/m250_keffiyeh_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_19"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Export/Male_Adult_21.fbx",
+   "size": 518928,
+   "kind": "fbx",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Textures/m251_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Textures/m251_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Textures/m251_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Textures/m251_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Textures/m251_keffiyeh_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Adults/Male_Adult_21/Textures/m251_keffiyeh_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Male_Adult_21"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_01/Export/Female_Child_01.fbx",
+   "size": 521968,
+   "kind": "fbx",
+   "avatar": "Female_Child_01"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_01/Textures/cf001_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Child_01"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_01/Textures/cf001_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Child_01"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_01/Textures/cf001_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Child_01"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_01/Textures/cf001_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Child_01"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_02/Export/Female_Child_02.fbx",
+   "size": 519088,
+   "kind": "fbx",
+   "avatar": "Female_Child_02"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_02/Textures/cf011_body_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Child_02"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_02/Textures/cf011_body_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Child_02"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_02/Textures/cf011_head_color.tga",
+   "size": 12582956,
+   "kind": "color",
+   "avatar": "Female_Child_02"
+  },
+  {
+   "path": "Assets/Avatars/Children/Female_Child_02/Textures/cf011_head_normal.tga",
+   "size": 12582956,
+   "kind": "normal",
+   "avatar": "Female_Child_02"
+  }
+ ]
+}

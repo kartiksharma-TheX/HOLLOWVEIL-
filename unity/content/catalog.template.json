@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "UNPUBLISHED",
+  "contentBaseUrls": [
+    "https://huggingface.co/datasets/OWNER/HOLLOWVEIL-content/resolve/main",
+    "https://github.com/OWNER/HOLLOWVEIL-content/releases/latest/download"
+  ],
+  "addressablesCatalog": null,
+  "packs": [],
+  "credits": []
+}

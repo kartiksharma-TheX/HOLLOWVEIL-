@@ -1,0 +1,60 @@
+newmtl lime_plaster
+Kd 0.860 0.830 0.750
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl wet_concrete
+Kd 0.290 0.310 0.280
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl monsoon_moss
+Kd 0.130 0.200 0.160
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl rusted_iron
+Kd 0.200 0.190 0.180
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl teakwood
+Kd 0.320 0.220 0.140
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl brass
+Kd 0.550 0.420 0.200
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl wet_asphalt
+Kd 0.160 0.170 0.160
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl cotton_neutral
+Kd 0.720 0.700 0.640
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl cotton_white
+Kd 0.880 0.870 0.820
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+
+newmtl sodium_glass
+Kd 0.790 0.540 0.230
+Ka 0.05 0.05 0.05
+Ks 0.04 0.04 0.04
+Ns 12
+

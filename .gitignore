@@ -1,0 +1,39 @@
+# Unity generated
+unity/source/Library/
+unity/source/Temp/
+unity/source/Obj/
+unity/source/Build/
+unity/source/Logs/
+unity/source/UserSettings/
+unity/source/MemoryCaptures/
+unity/source/*.csproj
+unity/source/*.sln
+*.apk
+*.aab
+*.obb
+# Local signing material - NEVER COMMIT A KEYSTORE
+*.keystore
+*.jks
+keystore/
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vs/
+.idea/
+# Large or external binaries stay out of Git/Git LFS; fetch approved content to remote packs.
+*.png
+*.jpg
+*.jpeg
+*.tga
+*.exr
+*.glb
+*.gltf
+*.fbx
+*.wav
+*.ogg
+*.mp3
+*.aiff
+*.flac
+*.zip
+*.7z
+

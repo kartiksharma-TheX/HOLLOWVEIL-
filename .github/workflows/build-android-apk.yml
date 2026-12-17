@@ -1,0 +1,183 @@
+name: HOLLOWVEIL Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+# Unity Personal uses one account seat. Serialize all Unity jobs; never cancel a job while
+# its activation may still be returning the seat.
+concurrency:
+  group: hollowveil-unity-personal-seat
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  legal-preflight:
+    name: Block assets that are not cleared for shipping
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Refuse unlicensed character binaries
+        shell: bash
+        run: |
+          GHOST="unity/source/Assets/Models/entity_dl/lxh_ghost_final.glb"
+          if [ -e "$GHOST" ]; then
+            echo "::error::Locked ghost is not licensed for distribution yet. Keep it out of the repo/build until the owner confirms written rights."
+            exit 1
+          fi
+          if [ -d unity/source/Assets/Models/Sayuri ] && find unity/source/Assets/Models/Sayuri -type f ! -name '*.meta' -print -quit | grep -q .; then
+            echo "::error::Sayuri files are blocked: provenance points to DOAX3 and rights are not cleared."
+            exit 1
+          fi
+          UNREVIEWED_MODEL="$(find unity/source/Assets/Models -type f \( -iname '*.glb' -o -iname '*.gltf' -o -iname '*.fbx' \) -print -quit 2>/dev/null || true)"
+          if [ -n "$UNREVIEWED_MODEL" ]; then
+            echo "::error::Unreviewed character model binary found: $UNREVIEWED_MODEL. Keep character binaries out of the code repo until approved."
+            exit 1
+          fi
+          if [ -d unity/source/Assets/Art/Textures4K ] && find unity/source/Assets/Art/Textures4K -type f ! -name '*.meta' -print -quit | grep -q .; then
+            echo "::error::4K PBR assets are not approved for this bootstrap build. Keep external textures out until each is reviewed."
+            exit 1
+          fi
+          echo "Legal preflight passed: the locked ghost, Sayuri, and unreviewed external binaries are excluded."
+
+  build-debug-apk:
+    name: Unity 6 Android ARM64 debug APK
+    needs: legal-preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code only (no LFS assets)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+          fetch-depth: 1
+
+      - name: Check Unity Personal secrets are configured
+        shell: bash
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "::error::Add UNITY_EMAIL and UNITY_PASSWORD in Settings → Secrets and variables → Actions. Never paste them into source or chat."
+            exit 1
+          fi
+
+      - name: Free unused runner disk space
+        shell: bash
+        run: |
+          echo "Disk before cleanup:"
+          df -h /
+          sudo apt-get clean
+          sudo rm -rf /opt/hostedtoolcache/CodeQL /usr/local/share/powershell || true
+          docker system prune -af || true
+          echo "Disk after cleanup:"
+          df -h /
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: unity/source/Library
+          key: hollowveil-unity-6000.3.30f1-android-${{ hashFiles('unity/source/Packages/manifest.json', 'unity/source/ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: |
+            hollowveil-unity-6000.3.30f1-android-
+
+      # GameCI v6 uses the Personal-seat licensing path (no locally generated .ulf required).
+      # Credentials are only read from encrypted GitHub Actions secrets.
+      - name: Build debug APK with GameCI
+        uses: game-ci/unity-builder@v6.0.1
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          GAME_CI_DOCKER_ENV: |
+            HV_ANDROID_FORMAT=apk
+            HV_REQUIRE_ENTITY=0
+            HV_BAKE_LIGHTMAPS=0
+            HV_INCLUDE_LOCKED_ENTITY=0
+        with:
+          unityVersion: 6000.3.30f1
+          cliVersion: v0.1.82
+          projectPath: unity/source
+          targetPlatform: Android
+          buildMethod: HOLLOWVEIL.EditorTools.AndroidBuildPipeline.BuildAndroidFromCI
+          androidExportType: androidPackage
+          allowDirtyBuild: false
+
+      - name: Collect APK, build report, and logs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          APK="$(find . -type f -name 'HOLLOWVEIL.apk' -not -path './.git/*' -print -quit || true)"
+          REPORT="$(find . -type f -name 'build-report.txt' -not -path './.git/*' -print -quit || true)"
+          EDITOR_LOG="$(find unity/source -type f -name 'Editor.log' -print -quit 2>/dev/null || true)"
+          if [ -n "$REPORT" ]; then cp "$REPORT" dist/; fi
+          if [ -n "$EDITOR_LOG" ]; then cp "$EDITOR_LOG" dist/; fi
+          SIZE_FAIL=0
+          if [ -n "$APK" ]; then
+            cp "$APK" dist/HOLLOWVEIL_debug.apk
+            BYTES="$(stat -c%s dist/HOLLOWVEIL_debug.apk)"
+            SHA="$(sha256sum dist/HOLLOWVEIL_debug.apk | cut -d' ' -f1)"
+            {
+              echo "HOLLOWVEIL Phase 1 debug APK report"
+              echo "Unity: 6000.3.30f1"
+              echo "Target: Android ARM64 / development APK / debug-signed"
+              echo "APK bytes: $BYTES"
+              echo "APK MiB: $(awk -v n="$BYTES" 'BEGIN { printf "%.2f", n/1048576 }')"
+              echo "APK SHA-256: $SHA"
+              if [ "$BYTES" -ge 100000000 ]; then echo "APK target: FAIL (must be <100,000,000 bytes / 100 MB)"; else echo "APK target: PASS (<100 MB decimal)"; fi
+              echo "Performance: NOT measured by GitHub build; requires physical phone test."
+              echo "Content packs/catalog: NOT built or hosted in Phase 1."
+              echo "Locked ghost: excluded pending written licence confirmation."
+            } | tee dist/build-size-report.txt
+            if [ "$BYTES" -ge 100000000 ]; then
+              echo "::error::APK must be smaller than 100 MB; artifact is preserved for diagnosis."
+              SIZE_FAIL=1
+            fi
+          else
+            {
+              echo "HOLLOWVEIL Phase 1 debug APK report"
+              echo "APK: NOT PRODUCED; see the preceding Unity/GameCI Action log for the failure."
+              echo "Performance: NOT measured."
+              echo "Content packs/catalog: NOT built or hosted in Phase 1."
+              echo "Locked ghost: excluded pending written licence confirmation."
+            } | tee dist/build-size-report.txt
+          fi
+          (cd dist && zip -q ../HOLLOWVEIL_debug_artifacts.zip .)
+          if [ "$SIZE_FAIL" -eq 1 ]; then exit 1; fi
+
+      - name: Upload debug APK and reports (short retention for Free storage)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HOLLOWVEIL-Debug-APK
+          path: HOLLOWVEIL_debug_artifacts.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-release:
+    name: Publish APK on a version tag
+    if: startsWith(github.ref, 'refs/tags/v') && vars.HV_RELEASE_APPROVED == 'true'
+    needs: build-debug-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download debug APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: HOLLOWVEIL-Debug-APK
+          path: dist
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/HOLLOWVEIL_debug_artifacts.zip --title "$GITHUB_REF_NAME" --generate-notes

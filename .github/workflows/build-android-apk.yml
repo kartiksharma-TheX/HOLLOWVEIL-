@@ -53,7 +53,6 @@ jobs:
     timeout-minutes: 180
     permissions:
       contents: read
-      actions: read
     steps:
       - name: Checkout code only (no LFS assets)
         uses: actions/checkout@v4
@@ -71,35 +70,6 @@ jobs:
             echo "::error::Add UNITY_EMAIL and UNITY_PASSWORD in Settings → Secrets and variables → Actions. Never paste them into source or chat."
             exit 1
           fi
-
-      - name: Diagnose previous failed build
-        env:
-          GH_TOKEN: ${{ github.token }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        shell: bash
-        run: |
-          if ! gh api repos/${{ github.repository }}/actions/jobs/154422893332/logs > /tmp/previous-build.log; then
-            echo '::warning::Could not retrieve the previous job log through the Actions API.'
-            exit 0
-          fi
-          python3 - <<'PY'
-          import os, re
-          with open('/tmp/previous-build.log', 'rb') as f:
-              raw = f.read()
-          lines = raw.decode('utf-8', errors='replace').splitlines()
-          matches = [s for s in lines if re.search(r'error|exception|failed|licen[cs]e', s, re.I)]
-          print(f'::warning::Previous job log: {len(raw)} bytes, {len(lines)} lines, {len(matches)} matching lines')
-          for line in matches[-10:]:
-              line = re.sub(r'^\S+\s+', '', line).strip()
-              for name in ('UNITY_EMAIL', 'UNITY_PASSWORD', 'GH_TOKEN'):
-                  secret = os.environ.get(name)
-                  if secret:
-                      line = line.replace(secret, '[redacted]')
-              line = line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-              print('::warning::Previous build: ' + line[:1000])
-          PY
-          rm -f /tmp/previous-build.log
 
       - name: Free unused runner disk space
         shell: bash

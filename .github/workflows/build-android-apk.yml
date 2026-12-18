@@ -34,7 +34,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if ! gh api --allow-escape-sequences repos/${{ github.repository }}/actions/jobs/154494291658/logs > /tmp/previous.log 2>/tmp/previous.err; then
+          if ! gh api --allow-escape-sequences repos/${{ github.repository }}/actions/jobs/154922542477/logs > /tmp/previous.log 2>/tmp/previous.err; then
             python3 - <<'PYLOG'
           import os, re
           text = open('/tmp/previous.err', errors='replace').read()
@@ -56,7 +56,7 @@ jobs:
           print(f'::warning::Diagnostic: {len(lines)} log lines, {len(matches)} matching lines')
           matches = list(dict.fromkeys(re.sub(r'^\S+\s+', '', x) for x in matches))
           for line in matches[:10]:
-              line = re.sub(r'^\S+\s+', '', line)
+              line = line.strip()
               for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
                   value = os.environ.get(name)
                   if value:

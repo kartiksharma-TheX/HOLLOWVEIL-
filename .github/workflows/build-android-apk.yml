@@ -2,6 +2,10 @@ name: HOLLOWVEIL Debug APK
 
 on:
   workflow_dispatch:
+    inputs:
+      diagnostics_only:
+        type: boolean
+        default: false
   push:
     branches: [main]
     tags: ["v*"]
@@ -16,7 +20,25 @@ permissions:
   contents: read
 
 jobs:
+  read-report:
+    if: ${{ inputs.diagnostics_only == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Read verified report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 50269981505 --repo "${{ github.repository }}" --name HOLLOWVEIL-Debug-APK --dir /tmp/report
+          python3 - <<'PYREPORT'
+          import zipfile
+          with zipfile.ZipFile('/tmp/report/HOLLOWVEIL_debug_artifacts.zip') as z:
+              print('::notice::' + z.read('build-size-report.txt').decode().replace('%', '%25').replace('\n', '%0A'))
+          PYREPORT
   legal-preflight:
+    if: ${{ inputs.diagnostics_only != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:

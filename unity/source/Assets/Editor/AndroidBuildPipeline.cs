@@ -147,20 +147,11 @@ namespace HOLLOWVEIL.EditorTools
                 PlayerSettings.Android.keyaliasPass = Environment.GetEnvironmentVariable("ANDROID_KEYALIAS_PASS") ?? "";
             }
 
-            // Both input handlers so editor WASD/mouse testing and Android touch UI coexist.
-            SetActiveInputHandlingBoth();
+            // Keep the input handler unchanged during a build: changing it here can
+            // make editor and player package serialization layouts disagree.
             ConfigureUrpIfPresent();
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;
-        }
-
-        private static void SetActiveInputHandlingBoth()
-        {
-            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
-            if (assets == null || assets.Length == 0) return;
-            var so = new SerializedObject(assets[0]);
-            var prop = so.FindProperty("activeInputHandler");
-            if (prop != null) { prop.intValue = 2; so.ApplyModifiedPropertiesWithoutUndo(); } // 2 = Both
         }
 
         private static void ConfigureUrpIfPresent()

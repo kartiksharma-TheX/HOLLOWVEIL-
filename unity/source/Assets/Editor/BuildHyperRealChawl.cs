@@ -312,7 +312,7 @@ namespace HOLLOWVEIL.EditorTools
             mesh.SetTriangles(outTris, 0);
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
-            try { MeshUtility.GenerateSecondaryUVSet(mesh); }
+            try { Unwrapping.GenerateSecondaryUVSet(mesh); }
             catch (Exception e) { Debug.LogWarning("[HOLLOWVEIL] UV2 generation skipped for " + mesh.name + ": " + e.Message); }
         }
 
@@ -1110,7 +1110,7 @@ namespace HOLLOWVEIL.EditorTools
             }
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
-            animator.cullCompletelyHidden = true;
+            animator.cullingMode = AnimatorCullingMode.CullCompletely;
         }
 
         private static void WireGameplay(PlayerControllerMobile player, AkaiOnnaEntityAI entity, RouteRig rig, Volume volume)

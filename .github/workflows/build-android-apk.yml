@@ -53,15 +53,16 @@ jobs:
           data = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', data)
           lines = data.splitlines()
           hits = [i for i, line in enumerate(lines) if 'script class layout' in line.lower()]
-          print(f'::warning::Layout diagnostics: {len(hits)} locations')
-          for i in hits[:2]:
-              for line in lines[max(0, i-15):i+5]:
+          for i in hits[:1]:
+              result = []
+              for line in lines[max(0, i-25):i+4]:
                   line = re.sub(r'^\S+\s+', '', line).strip()
                   for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
                       value = os.environ.get(name)
                       if value:
                           line = line.replace(value, '[redacted]')
-                  print('::warning::' + line.replace('%', '%25').replace('\r', '')[:900])
+                  result.append(line.replace('%', '%25').replace('\r', '')[:350])
+              print('::warning::' + ' | '.join(result)[:9000])
           PYLOG
 
   legal-preflight:

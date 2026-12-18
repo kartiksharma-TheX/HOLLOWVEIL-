@@ -52,9 +52,9 @@ jobs:
           data = open('/tmp/previous.log', errors='replace').read()
           data = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', data)
           lines = data.splitlines()
-          matches = [line for line in lines if re.search(r'error|exception|failed|licen[cs]e', line, re.I)]
+          matches = [line for line in lines if re.search(r'error CS[0-9]+|Assets/.*error|Scripts have compiler errors|Compilation failed', line, re.I)]
           print(f'::warning::Diagnostic: {len(lines)} log lines, {len(matches)} matching lines')
-          for line in matches[-10:]:
+          for line in matches[:10]:
               line = re.sub(r'^\S+\s+', '', line)
               for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
                   value = os.environ.get(name)

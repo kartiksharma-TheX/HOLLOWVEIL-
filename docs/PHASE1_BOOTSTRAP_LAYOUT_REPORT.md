@@ -35,3 +35,28 @@ BLOCKED: No approved assets: content build and publication are blocked
 ```
 
 Before publication: identify why a bootstrap-only empty Addressables build produces no layout, obtain explicit owner approval for real assets with licence/source/size/preview, verify real BuildLayout explicit and implicit dependencies against the ledger and hashes, test the mapping/exporter in Unity, and confirm strict bundle size <200,000,000 bytes and credits. Upload is disabled; no empty catalog is a playable release. No Phase 2 work was started.
+
+## One rerun — BuildLayout generation explicitly verified
+
+- Tested commit: `d8b264cee9af0cc88afe6696f0cb4eaf1c52ace5`.
+- [GitHub Actions run 50353722150](https://github.com/kartiksharma-TheX/HOLLOWVEIL-/actions/runs/50353722150): **failed closed**. Only this one rerun was performed for the request.
+- Addressables 2.10.3 public `ProjectConfigData.GenerateBuildLayout` was already set to `true` before the earlier run. This rerun verified its value, set JSON format, removed any stale legacy layout, recorded prior timestamped report hashes, and searched both legacy and timestamped paths for a fresh file.
+
+Actual non-secret log lines:
+
+```text
+[HV_LAYOUT] mode=bootstrap-only; no game asset checkout; publication=disabled
+[HV_LAYOUT] prebuild_entries=0
+[HV_LAYOUT] debug_build_layout_enabled=True; report_format=JSON
+[HV_LAYOUT] stale_legacy_layout_removed=True
+[HV_LAYOUT] existing_timestamped_reports=0
+[HV_LAYOUT] addressables_build=success
+[HV_LAYOUT] fresh_layout_candidates=0
+BuildFailedException: [HV_LAYOUT] Addressables build returned success but no fresh BuildLayout was generated.
+```
+
+**Result:** no fresh layout file existed, so it could not be parsed and neither zero bundles nor zero assets can be asserted from a BuildLayout. Bundle count, actual raw/compressed bytes, per-tier/installed size and hosted size remain unmeasured. The run's API reports **0 artifacts**; no content was uploaded. APK build was skipped. Sparse checkout excluded game assets; no synthetic asset was created.
+
+**Source-level explanation, not an observed internal runtime trace:** [Addressables 2.10.3 `BuildScriptPackedMode`](https://github.com/needle-mirror/com.unity.addressables/blob/2.10.3/Editor/Build/DataBuilders/BuildScriptPackedMode.cs) invokes the content pipeline only when `m_AllBundleInputDefs.Count > 0`, and schedules BuildLayout generation only if `extractData.BuildContext != null`. The empty bootstrap's zero entries are consistent with this path skipping layout generation. This is not proof of the internal value during this run; no real non-empty layout was tested.
+
+The approval/content upload gate remains closed. `python3 -m unittest discover -s tests -q` passed **35 synthetic offline tests** before the rerun; they do not prove Unity dependency mapping. No Phase 2 work was performed.

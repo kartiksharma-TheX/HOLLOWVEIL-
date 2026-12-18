@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Security.Cryptography;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Build;
 using UnityEditor.AddressableAssets.Build.Layout;
@@ -15,6 +17,13 @@ namespace HOLLOWVEIL.EditorTools
     public static class HVBootstrapLayoutAudit
     {
         private static void Line(string text) { Debug.Log("[HV_LAYOUT] " + text); }
+
+        private static string FileHash(string path)
+        {
+            using (var stream = File.OpenRead(path))
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+        }
 
         public static void Run()
         {
@@ -35,19 +44,50 @@ namespace HOLLOWVEIL.EditorTools
             if (entries != 0)
                 throw new BuildFailedException("[HV_LAYOUT] Non-empty Addressables entries blocked before build; no content is approved.");
 
+            // Addressables 2.10.3 exposes this editor project setting publicly.
             ProjectConfigData.GenerateBuildLayout = true;
             ProjectConfigData.BuildLayoutReportFileFormat = ProjectConfigData.ReportFileFormat.JSON;
+            Line("debug_build_layout_enabled=" + ProjectConfigData.GenerateBuildLayout +
+                 "; report_format=" + ProjectConfigData.BuildLayoutReportFileFormat);
+            if (!ProjectConfigData.GenerateBuildLayout)
+                throw new BuildFailedException("[HV_LAYOUT] Debug Build Layout generation is disabled.");
+
             string layoutPath = Path.Combine(Addressables.LibraryPath, "buildlayout.json");
+            string reportsPath = Addressables.BuildReportPath;
             if (File.Exists(layoutPath)) File.Delete(layoutPath);
+            Line("stale_legacy_layout_removed=" + !File.Exists(layoutPath));
+            // Keep any timestamped reports, but remember their hashes so only new or
+            // changed reports can be selected. CI normally starts with an empty Library.
+            var previous = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (Directory.Exists(reportsPath))
+                foreach (string path in Directory.GetFiles(reportsPath, "buildlayout_*.json"))
+                    previous[path] = FileHash(path);
+            Line("existing_timestamped_reports=" + previous.Count);
             AddressablesPlayerBuildResult result;
             AddressableAssetSettings.BuildPlayerContent(out result);
             if (result == null || !String.IsNullOrEmpty(result.Error))
                 throw new BuildFailedException("[HV_LAYOUT] Addressables build failed: " + (result == null ? "no result" : result.Error));
             Line("addressables_build=success");
-            Line("layout_location=unity/source/" + layoutPath);
-            if (!File.Exists(layoutPath))
+            var fresh = new List<string>();
+            if (File.Exists(layoutPath)) fresh.Add(layoutPath);
+            if (Directory.Exists(reportsPath))
+                foreach (string path in Directory.GetFiles(reportsPath, "buildlayout_*.json"))
+                {
+                    string oldHash;
+                    if (!previous.TryGetValue(path, out oldHash) || oldHash != FileHash(path)) fresh.Add(path);
+                }
+            Line("fresh_layout_candidates=" + fresh.Count);
+            if (fresh.Count == 0)
                 throw new BuildFailedException("[HV_LAYOUT] Addressables build returned success but no fresh BuildLayout was generated.");
-            var layout = BuildLayout.Open(layoutPath, false, false);
+            // 2.10.3 normally writes a timestamped report and a legacy copy.
+            // Refuse ambiguous mismatching fresh reports instead of guessing.
+            string chosen = fresh[0];
+            string digest = FileHash(chosen);
+            foreach (string candidate in fresh)
+                if (FileHash(candidate) != digest)
+                    throw new BuildFailedException("[HV_LAYOUT] Fresh BuildLayout files disagree; cannot select safely.");
+            Line("layout_location=unity/source/" + chosen + "; sha256=" + digest);
+            var layout = BuildLayout.Open(chosen, false, false);
             if (layout == null || !layout.ReadFull() || !String.IsNullOrEmpty(layout.BuildError))
                 throw new BuildFailedException("[HV_LAYOUT] BuildLayout could not be read or reports an error.");
             int bundles = 0, assets = 0;

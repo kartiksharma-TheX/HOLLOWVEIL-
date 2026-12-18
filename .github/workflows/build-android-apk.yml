@@ -2,11 +2,6 @@ name: HOLLOWVEIL Debug APK
 
 on:
   workflow_dispatch:
-    inputs:
-      diagnostics_only:
-        description: Inspect previous build log without running Unity
-        type: boolean
-        default: false
   push:
     branches: [main]
     tags: ["v*"]
@@ -21,27 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  diagnose-previous:
-    if: ${{ inputs.diagnostics_only == true }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - name: Read successful build report
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download 50234354159 --repo "${{ github.repository }}" --name HOLLOWVEIL-Debug-APK --dir /tmp/build-artifact
-          python3 - <<'PYREPORT'
-          import zipfile
-          with zipfile.ZipFile('/tmp/build-artifact/HOLLOWVEIL_debug_artifacts.zip') as archive:
-              report = archive.read('build-size-report.txt').decode('utf-8')
-          print('::notice::' + report.replace('%', '%25').replace('\n', '%0A'))
-          PYREPORT
-
   legal-preflight:
-    if: ${{ inputs.diagnostics_only != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:

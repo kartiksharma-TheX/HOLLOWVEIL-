@@ -28,42 +28,17 @@ jobs:
       actions: read
       contents: read
     steps:
-      - name: Retrieve previous job log
+      - name: Read successful build report
         env:
           GH_TOKEN: ${{ github.token }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if ! gh api --allow-escape-sequences repos/${{ github.repository }}/actions/jobs/154928207226/logs > /tmp/previous.log 2>/tmp/previous.err; then
-            python3 - <<'PYLOG'
-          import os, re
-          text = open('/tmp/previous.err', errors='replace').read()
-          text = re.sub(r'https?://\S+', '[URL redacted]', text)
-          for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
-              value = os.environ.get(name)
-              if value:
-                  text = text.replace(value, '[redacted]')
-          print('::error::Log retrieval failed: ' + text.replace('\n', ' ')[:1000])
-          PYLOG
-            exit 1
-          fi
-          python3 - <<'PYLOG'
-          import os, re
-          data = open('/tmp/previous.log', errors='replace').read()
-          data = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', data)
-          lines = data.splitlines()
-          hits = [i for i, line in enumerate(lines) if 'script class layout' in line.lower()]
-          for i in hits[:1]:
-              result = []
-              for line in lines[max(0, i-25):i+4]:
-                  line = re.sub(r'^\S+\s+', '', line).strip()
-                  for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
-                      value = os.environ.get(name)
-                      if value:
-                          line = line.replace(value, '[redacted]')
-                  result.append(line.replace('%', '%25').replace('\r', '')[:350])
-              print('::warning::' + ' | '.join(result)[:9000])
-          PYLOG
+          gh run download 50234354159 --repo "${{ github.repository }}" --name HOLLOWVEIL-Debug-APK --dir /tmp/build-artifact
+          python3 - <<'PYREPORT'
+          import zipfile
+          with zipfile.ZipFile('/tmp/build-artifact/HOLLOWVEIL_debug_artifacts.zip') as archive:
+              report = archive.read('build-size-report.txt').decode('utf-8')
+          print('::notice::' + report.replace('%', '%25').replace('\n', '%0A'))
+          PYREPORT
 
   legal-preflight:
     if: ${{ inputs.diagnostics_only != true }}

@@ -2,6 +2,11 @@ name: HOLLOWVEIL Debug APK
 
 on:
   workflow_dispatch:
+    inputs:
+      diagnostics_only:
+        description: Inspect previous build log without running Unity
+        type: boolean
+        default: false
   push:
     branches: [main]
     tags: ["v*"]
@@ -16,7 +21,48 @@ permissions:
   contents: read
 
 jobs:
+  diagnose-previous:
+    if: ${{ inputs.diagnostics_only == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Retrieve previous job log
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if ! gh api repos/${{ github.repository }}/actions/jobs/154494291658/logs > /tmp/previous.log 2>/tmp/previous.err; then
+            python3 - <<'PYLOG'
+          import os, re
+          text = open('/tmp/previous.err', errors='replace').read()
+          text = re.sub(r'https?://\S+', '[URL redacted]', text)
+          for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
+              value = os.environ.get(name)
+              if value:
+                  text = text.replace(value, '[redacted]')
+          print('::error::Log retrieval failed: ' + text.replace('\n', ' ')[:1000])
+          PYLOG
+            exit 1
+          fi
+          python3 - <<'PYLOG'
+          import os, re
+          lines = open('/tmp/previous.log', errors='replace').read().splitlines()
+          matches = [line for line in lines if re.search(r'error|exception|failed|licen[cs]e', line, re.I)]
+          print(f'::warning::Diagnostic: {len(lines)} log lines, {len(matches)} matching lines')
+          for line in matches[-10:]:
+              line = re.sub(r'^\S+\s+', '', line)
+              for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):
+                  value = os.environ.get(name)
+                  if value:
+                      line = line.replace(value, '[redacted]')
+              print('::warning::' + line.replace('%', '%25').replace('\r', '')[:900])
+          PYLOG
+
   legal-preflight:
+    if: ${{ inputs.diagnostics_only != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:

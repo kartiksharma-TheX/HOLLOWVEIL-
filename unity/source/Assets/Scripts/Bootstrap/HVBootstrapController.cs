@@ -161,11 +161,21 @@ namespace HOLLOWVEIL.Bootstrap
             panelRect.offsetMax = Vector2.zero;
             panel.GetComponent<Image>().color = new Color(0.055f, 0.075f, 0.09f, 0.96f);
 
-            _statusText = CreateText(panel.transform, "HOLLOWVEIL", 46, TextAnchor.MiddleCenter,
-                new Vector2(0.08f, 0.88f), new Vector2(0.92f, 0.98f));
+            var title = CreateText(panel.transform, "HOLLOWVEIL", 36, TextAnchor.MiddleCenter,
+                new Vector2(0.08f, 0.94f), new Vector2(0.92f, 0.99f));
+            title.color = new Color(0.91f, 0.86f, 0.72f);
+            _statusText = CreateText(panel.transform, "Checking remote content…", 27, TextAnchor.MiddleCenter,
+                new Vector2(0.08f, 0.82f), new Vector2(0.92f, 0.94f));
             _statusText.color = new Color(0.91f, 0.86f, 0.72f);
-            _summaryText = CreateText(panel.transform, "Bootstrap is checking the remote content catalog…", 25, TextAnchor.MiddleLeft,
-                new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.87f));
+            _statusText.resizeTextForBestFit = true;
+            _statusText.resizeTextMinSize = 14;
+            _statusText.resizeTextMaxSize = 27;
+            _statusText.verticalOverflow = VerticalWrapMode.Overflow;
+            _summaryText = CreateText(panel.transform, "Bootstrap is checking the remote content catalog…", 23, TextAnchor.MiddleLeft,
+                new Vector2(0.08f, 0.72f), new Vector2(0.92f, 0.82f));
+            _summaryText.resizeTextForBestFit = true;
+            _summaryText.resizeTextMinSize = 14;
+            _summaryText.resizeTextMaxSize = 23;
             _progressSlider = CreateProgress(panel.transform, new Vector2(0.08f, 0.66f), new Vector2(0.92f, 0.70f));
             _progressText = CreateText(panel.transform, "Waiting for catalog", 20, TextAnchor.MiddleCenter,
                 new Vector2(0.08f, 0.61f), new Vector2(0.92f, 0.66f));
@@ -257,6 +267,13 @@ namespace HOLLOWVEIL.Bootstrap
             image.color = new Color(0.20f, 0.27f, 0.28f);
             var button = go.GetComponent<Button>();
             button.targetGraphic = image;
+            var colors = button.colors;
+            colors.normalColor = new Color(1f, 1f, 1f, 1f);
+            colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
+            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
+            colors.disabledColor = new Color(0.35f, 0.38f, 0.38f, 1f);
+            colors.colorMultiplier = 1f;
+            button.colors = colors;
             button.onClick.AddListener(action);
             var text = CreateText(go.transform, label, 20, TextAnchor.MiddleCenter, Vector2.zero, Vector2.one);
             text.raycastTarget = false;
@@ -332,8 +349,8 @@ namespace HOLLOWVEIL.Bootstrap
             if (!loaded)
             {
                 _catalog = null;
-                SetStatus("Remote content hosting is not configured. The debug bootstrap is ready, but no game packs can be downloaded yet.");
-                _summaryText.text = "Catalog endpoints are placeholders until the GitHub repository and Hugging Face dataset are created.";
+                SetStatus("No content catalog could be loaded. Game packs are not available yet.");
+                _summaryText.text = "The Hugging Face and GitHub catalog hosts are configured, but their content may not be published or reachable. Check the connection and try again later.";
                 RefreshControls();
                 yield break;
             }
@@ -935,12 +952,21 @@ namespace HOLLOWVEIL.Bootstrap
             bool hasCatalog = _catalog != null;
             bool running = _downloadCoroutine != null;
             bool hasContent = hasCatalog && GetSelectedPacks().Count > 0 && _catalog.addressablesCatalog != null;
-            if (_downloadButton != null) _downloadButton.interactable = hasContent && !running;
-            if (_pauseButton != null) _pauseButton.interactable = running && !_downloadPaused;
-            if (_resumeButton != null) _resumeButton.interactable = !running && _downloadPaused;
-            if (_repairButton != null) _repairButton.interactable = hasContent && !running;
-            if (_deleteButton != null) _deleteButton.interactable = Directory.Exists(Path.Combine(Application.persistentDataPath, ProductFolder));
-            if (_launchButton != null) _launchButton.interactable = _addressablesCatalogReady;
+            SetButtonEnabled(_downloadButton, hasContent && !running);
+            SetButtonEnabled(_pauseButton, running && !_downloadPaused);
+            SetButtonEnabled(_resumeButton, !running && _downloadPaused);
+            SetButtonEnabled(_repairButton, hasContent && !running);
+            SetButtonEnabled(_deleteButton, Directory.Exists(Path.Combine(Application.persistentDataPath, ProductFolder)));
+            SetButtonEnabled(_launchButton, _addressablesCatalogReady);
+        }
+
+        private static void SetButtonEnabled(Button button, bool enabled)
+        {
+            if (button == null) return;
+            button.interactable = enabled;
+            var label = button.GetComponentInChildren<Text>();
+            if (label != null)
+                label.color = enabled ? new Color(0.92f, 0.94f, 0.92f, 1f) : new Color(0.58f, 0.62f, 0.62f, 1f);
         }
 
         private void UpdateProgressText(string path, HVRemoteFile file, float requestProgress)

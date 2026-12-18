@@ -37,3 +37,6 @@ Thumbs.db
 *.zip
 *.7z
 
+# Python cache
+__pycache__/
+*.py[cod]

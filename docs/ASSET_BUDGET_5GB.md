@@ -1,34 +1,19 @@
-# HOLLOWVEIL — 5.0–6.0 GB Asset Budget (what the size actually is)
+# HOLLOWVEIL content-library budget (updated target)
 
-A 5–6 GB game is not one file. Android will not install a monolithic 5 GB APK, and a
-browser/Unity build padded with dummy bytes gains nothing. The size that matters is
-**real content**: uncompressed source project + compressed delivery packs.
+This file retains its historical filename; the **current target is approximately 6 GB of approved remote content library**, not a 6 GB APK or Git repository. The rough per-device tier target is **1.5–3 GB**, depending on the actual selected tier and packs. These are planning targets, not measurements or a reason to add filler. APK and Git repository sizes are separate.
 
-## Delivery budget (target, once real assets are dropped in)
+## Measure independently; do not estimate compression
 
-| Content | Uncompressed project | Delivery (ASTC/LZ4HC packs) |
-|---|---:|---:|
-| 4K PBR families (7 base families × BaseColor/Normal/MaskMap/Height + floor/room variants, 4096²) | ~2.6 GB | ~0.9 GB |
-| Baked lightmaps + reflection/light probe data (9 floors, Room 903, gali) | ~0.9 GB | ~0.45 GB |
-| Environment meshes (11 OBJ modules, dense kona-kona props, LODs) | ~0.8 GB | ~0.35 GB |
-| Locked entity GLB + animation source | ~0.05 GB | ~0.02 GB |
-| 7-track spatial audio (rain/building/tape/sari/radio, uncompressed WAV masters → OGG delivery) | ~0.7 GB | ~0.18 GB |
-| Scenes, materials, VHS/volume profiles, misc | ~0.15 GB | ~0.08 GB |
-| **Total** | **~5.2 GB** | **~2.0 GB installed via base + packs** |
+After approved content is built, record the actual byte counts and measurement source separately for:
 
-## How to reach it honestly
+1. Raw source / uncompressed build data, with the exact definition and deduplication method.
+2. Actual compressed bundle files and compression format; do not infer compression from a bundle filename.
+3. Each tier's downloadable content, including shared dependencies once per device and separately identifying any catalog overhead.
+4. Actual hosted files on each host (HF primary and GitHub Release mirror), with hashes, sizes and verification time. Do not count the mirror twice as unique library content.
+5. Actual installed/on-device footprint after download, verification and extraction/cache, measured on a named test device; APK itself remains separate.
 
-1. Generate the 4K set: `tools/generate_pbr_4k.py --size 4096` (or restore the Drive
-   `HOLLOWVEIL_approved_PBR_materials_2K.zip` + textured environment zips into
-   `Assets/Art/`). Add per-floor variant tinting in materials, not duplicate textures,
-   where memory matters.
-2. Import the 11 OBJ modules into `Assets/Art/Environment/Modules/`.
-3. Import the 7-track soundset WAV masters into `Assets/Audio/`.
-4. Bake with `HV_BAKE_LIGHTMAPS=1` on a release run (lightmap EXRs are LFS-tracked).
-5. Build: base APK/AAB stays small; the four asset packs carry the weight and stream
-   per chapter/floor. Verify with the CI artifact listing — never claim a GB figure
-   from an unbuilt project.
+Do not report any of these as measured until their respective build, host or device measurements exist. A local bundle file size is not automatically proof of compression or installed footprint.
 
-Generated in this pass instead: all C# gameplay/editor systems, procedural fallback
-environment with the full route, URP camcorder volume, CI pipeline, and the texture
-generator — so the GBs above become real the moment the Drive art/audio is dropped in.
+Each bundle/chunk must satisfy the existing stricter safety gate **less than 200,000,000 bytes**; this also satisfies the requested maximum. Every included asset requires matching explicit `APPROVED` ledger status, owner approval, provenance, preview and allowed licence. Locked ghost, Sayuri, pending/missing status and unknown dependencies remain blocked. **No content is uploaded** until the real Unity BuildLayout mapping, credits/licences, hashes and approvals are verified. The HF dataset and GitHub Release mirror are not currently populated with a verified content release.
+
+Current real content build size, per-tier, compressed and installed sizes: **not measured**. Hosted content **0 bytes** is the supplied project status, not a fresh host measurement. The current 34 earlier offline tests used synthetic data; they do not establish a real BuildLayout or playable release.

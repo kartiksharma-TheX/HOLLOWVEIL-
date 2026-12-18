@@ -60,3 +60,24 @@ BuildFailedException: [HV_LAYOUT] Addressables build returned success but no fre
 **Source-level explanation, not an observed internal runtime trace:** [Addressables 2.10.3 `BuildScriptPackedMode`](https://github.com/needle-mirror/com.unity.addressables/blob/2.10.3/Editor/Build/DataBuilders/BuildScriptPackedMode.cs) invokes the content pipeline only when `m_AllBundleInputDefs.Count > 0`, and schedules BuildLayout generation only if `extractData.BuildContext != null`. The empty bootstrap's zero entries are consistent with this path skipping layout generation. This is not proof of the internal value during this run; no real non-empty layout was tested.
 
 The approval/content upload gate remains closed. `python3 -m unittest discover -s tests -q` passed **35 synthetic offline tests** before the rerun; they do not prove Unity dependency mapping. No Phase 2 work was performed.
+
+## Bootstrap no-content handling
+
+- Tested commit: `8adcb492a6ab8bc8e3f0ecd2d638087a4eaa5e1f`.
+- [GitHub Actions run 50356290753](https://github.com/kartiksharma-TheX/HOLLOWVEIL-/actions/runs/50356290753): **success**, isolated bootstrap audit mode.
+
+Actual log:
+
+```text
+[HV_LAYOUT] classification_self_test=passed; cases=4
+[HV_LAYOUT] prebuild_entries=0
+[HV_LAYOUT] debug_build_layout_enabled=True; report_format=JSON
+[HV_LAYOUT] addressables_build=success
+[HV_LAYOUT] fresh_layout_candidates=0
+[HV_LAYOUT] local_bundle_files=0
+[HV_LAYOUT] status=NO_ADDRESSABLE_CONTENT; layout=NOT_GENERATED; content_available=false; publication=disabled
+```
+
+The absence of a BuildLayout is now accepted **only** when the bootstrap has zero entries and a local scan finds no bundle files. The four Unity-executed classification cases also check that a nonzero entry or local bundle requires a layout, and a present layout is parsed. The content dependency validator remains separate and fail-closed; its 35 offline tests use synthetic inputs. Real content BuildLayout mapping is still unverified.
+
+The regular debug APK workflow is not gated on the optional layout diagnostic; the `bootstrap_layout_audit=true` run deliberately skipped the regular APK job to avoid building/uploading artifacts in this no-upload diagnostic. **No APK was built during this run.** Normal APK execution remains available in regular workflow mode; that mode was not run or retested here. Content-audit and publication jobs were not run; the upload gate remains closed. The Actions API reports zero artifacts; no HF or GitHub content upload or hosted-size recheck occurred.

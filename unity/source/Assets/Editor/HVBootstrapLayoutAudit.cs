@@ -25,9 +25,29 @@ namespace HOLLOWVEIL.EditorTools
                 return BitConverter.ToString(sha.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
         }
 
+        // Do not infer bundle counts from an absent layout. Only an empty entry set
+        // and no local bundle files permit the bootstrap-only no-content outcome.
+        private static string Classify(int entryCount, int layoutCount, int bundleFiles)
+        {
+            if (layoutCount > 0) return "PARSE_LAYOUT";
+            if (entryCount == 0 && bundleFiles == 0) return "NO_ADDRESSABLE_CONTENT";
+            return "REQUIRE_BUILD_LAYOUT";
+        }
+
+        private static void CheckClassification()
+        {
+            if (Classify(0, 0, 0) != "NO_ADDRESSABLE_CONTENT" ||
+                Classify(1, 0, 0) != "REQUIRE_BUILD_LAYOUT" ||
+                Classify(0, 0, 1) != "REQUIRE_BUILD_LAYOUT" ||
+                Classify(0, 1, 0) != "PARSE_LAYOUT")
+                throw new BuildFailedException("[HV_LAYOUT] Bootstrap classification self-test failed.");
+            Line("classification_self_test=passed; cases=4");
+        }
+
         public static void Run()
         {
             Line("mode=bootstrap-only; no game asset checkout; publication=disabled");
+            CheckClassification();
             var settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
             if (settings == null) throw new BuildFailedException("[HV_LAYOUT] Cannot create Addressables settings");
             int entries = 0;
@@ -77,8 +97,17 @@ namespace HOLLOWVEIL.EditorTools
                     if (!previous.TryGetValue(path, out oldHash) || oldHash != FileHash(path)) fresh.Add(path);
                 }
             Line("fresh_layout_candidates=" + fresh.Count);
-            if (fresh.Count == 0)
-                throw new BuildFailedException("[HV_LAYOUT] Addressables build returned success but no fresh BuildLayout was generated.");
+            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
+            int bundleFiles = Directory.GetFiles(projectRoot, "*.bundle", SearchOption.AllDirectories).Length;
+            Line("local_bundle_files=" + bundleFiles);
+            string classification = Classify(entries, fresh.Count, bundleFiles);
+            if (classification == "NO_ADDRESSABLE_CONTENT")
+            {
+                Line("status=NO_ADDRESSABLE_CONTENT; layout=NOT_GENERATED; content_available=false; publication=disabled");
+                return;
+            }
+            if (classification == "REQUIRE_BUILD_LAYOUT")
+                throw new BuildFailedException("[HV_LAYOUT] Content entries or bundle files require a fresh BuildLayout.");
             // 2.10.3 normally writes a timestamped report and a legacy copy.
             // Refuse ambiguous mismatching fresh reports instead of guessing.
             string chosen = fresh[0];
@@ -129,7 +158,7 @@ namespace HOLLOWVEIL.EditorTools
             // zero bundles still means bootstrap-only, not a playable release.
             if (assets != 0 || bundles != 0)
                 throw new BuildFailedException("[HV_LAYOUT] Built-in/unapproved content encountered; approval gate FAILED, nothing published.");
-            Line("dependency_mapping=empty; content_release=NOT_PLAYABLE; publication=disabled");
+            Line("status=NO_ADDRESSABLE_CONTENT; dependency_mapping=empty; content_available=false; publication=disabled");
         }
     }
 }

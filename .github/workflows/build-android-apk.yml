@@ -34,7 +34,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if ! gh api repos/${{ github.repository }}/actions/jobs/154494291658/logs > /tmp/previous.log 2>/tmp/previous.err; then
+          if ! gh api --allow-escape-sequences repos/${{ github.repository }}/actions/jobs/154494291658/logs > /tmp/previous.log 2>/tmp/previous.err; then
             python3 - <<'PYLOG'
           import os, re
           text = open('/tmp/previous.err', errors='replace').read()
@@ -49,7 +49,9 @@ jobs:
           fi
           python3 - <<'PYLOG'
           import os, re
-          lines = open('/tmp/previous.log', errors='replace').read().splitlines()
+          data = open('/tmp/previous.log', errors='replace').read()
+          data = re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]', '', data)
+          lines = data.splitlines()
           matches = [line for line in lines if re.search(r'error|exception|failed|licen[cs]e', line, re.I)]
           print(f'::warning::Diagnostic: {len(lines)} log lines, {len(matches)} matching lines')
           for line in matches[-10:]:

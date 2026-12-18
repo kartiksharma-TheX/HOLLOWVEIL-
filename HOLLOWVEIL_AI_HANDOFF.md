@@ -1,6 +1,6 @@
 # HOLLOWVEIL AI handoff — dependency dry run
 
-## Snapshot and security
+## Earlier snapshot and security (historical; see latest update below)
 
 - Branch: `arena/8230f123-hollowveil`.
 - Current HEAD / base commit: `0824458d01ac3937f05d87c2a2d3247b0c021008`. **The changes listed below are uncommitted**, so this SHA does not contain them and is not a new work commit.
@@ -8,7 +8,7 @@
 - Content publication: no asset upload or download was performed during this handoff turn. Hosted game content remains **0 bytes**, as previously reported; that figure was not independently checked on the host in this turn. No token was requested, read or recorded.
 - Scope: no content upload, no release creation, no APK build and no Unity run in this handoff turn.
 
-## Real BuildLayout / mapping status
+## Earlier BuildLayout / mapping status (historical; see latest update below)
 
 **No real Unity Addressables BuildLayout has been generated for this work.** The exporter and Unity content-build workflow are not compiled or verified in Unity. All 34 offline tests used synthetic files and synthetic records. No real approved asset-to-bundle mapping exists. Real asset names, sizes, source hashes, licences/credits, bundle hashes and total built bytes are **unavailable**, not measured as zero.
 
@@ -112,3 +112,7 @@ See `docs/CONTENT_DEPENDENCY_DRY_RUN.md` and `docs/CONTENT_PUBLISHING_STATUS.md`
 - The dry-run validator now reports locally measured unique approved source bytes and bundle file bytes separately, and returns unknown/null for unmeasured raw build, compressed build, per-tier, hosted and installed bytes. Synthetic fixture results are not real data.
 - New offline check `test_reports_only_measured_sizes` passed. The current suite is **35 synthetic tests passed**; the 34-test output above records the previous run. No real Unity BuildLayout exists for this content, and the upload gate remains closed.
 - Only individually approved ledger entries may pass. The locked ghost, Sayuri and pending/missing status remain blocked. No HF/GitHub content upload until real dependency mapping, licences/credits, hashes and owner approval are verified.
+
+## Phase 1 bootstrap-only Unity attempt (later update)
+
+The earlier statement that no Unity attempt had occurred is historical. Actual GitHub Actions run [50349863904](https://github.com/kartiksharma-TheX/HOLLOWVEIL-/actions/runs/50349863904), tested commit `251acfcc05af869d9fdca2fc4ecc29fa915e487a`, sparse-checked out bootstrap code only and ran Unity. Its empty Addressables build reported success, but no fresh BuildLayout existed at `unity/source/Library/com.unity.addressables/buildlayout.json`, so the audit failed closed. Zero prebuild entries; bundle count, real dependency mapping, raw/compressed/installed sizes and hosted size were not measured. No content artifact/upload or APK was produced. Ledger now has `approval_status`: 60 PENDING_APPROVAL, 8 BLOCKED, 0 APPROVED; original field values were verified unchanged. The 35 tests remain synthetic. Full report: `docs/PHASE1_BOOTSTRAP_LAYOUT_REPORT.md`.

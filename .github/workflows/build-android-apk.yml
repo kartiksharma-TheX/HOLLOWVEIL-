@@ -54,6 +54,7 @@ jobs:
           lines = data.splitlines()
           matches = [line for line in lines if re.search(r'error CS[0-9]+|Assets/.*error|Scripts have compiler errors|Compilation failed', line, re.I)]
           print(f'::warning::Diagnostic: {len(lines)} log lines, {len(matches)} matching lines')
+          matches = list(dict.fromkeys(re.sub(r'^\S+\s+', '', x) for x in matches))
           for line in matches[:10]:
               line = re.sub(r'^\S+\s+', '', line)
               for name in ('GH_TOKEN', 'UNITY_EMAIL', 'UNITY_PASSWORD'):

@@ -34,7 +34,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if ! gh api --allow-escape-sequences repos/${{ github.repository }}/actions/jobs/154924668318/logs > /tmp/previous.log 2>/tmp/previous.err; then
+          if ! gh api --allow-escape-sequences repos/${{ github.repository }}/actions/jobs/154928207226/logs > /tmp/previous.log 2>/tmp/previous.err; then
             python3 - <<'PYLOG'
           import os, re
           text = open('/tmp/previous.err', errors='replace').read()

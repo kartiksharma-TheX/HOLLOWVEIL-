@@ -14,6 +14,13 @@ adb shell settings put system screen_off_timeout 600000
 adb shell pm clear "$PACKAGE" >/dev/null
 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
 sleep 90
+echo "::notice title=App process::$(adb shell pidof "$PACKAGE" || true)"
+echo "::notice title=Foreground activity::$(adb shell dumpsys activity activities | grep -m 1 'mResumedActivity\|topResumedActivity' || true)"
+adb logcat -d -s Unity:E AndroidRuntime:E DEBUG:E > /tmp/runtime-errors.log || true
+python3 - <<'PYLOG'
+for line in open('/tmp/runtime-errors.log', errors='replace').read().splitlines()[-15:]:
+    print('::notice title=Runtime log::' + line[-400:])
+PYLOG
 adb exec-out screencap -p > /tmp/apk-screen.png
 tesseract /tmp/apk-screen.png /tmp/apk-screen 2>/dev/null
 python3 - <<'PY'

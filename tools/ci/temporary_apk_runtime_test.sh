@@ -7,6 +7,10 @@ fi
 AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
 PACKAGE="$($AAPT dump badging HOLLOWVEIL_debug.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
 test -n "$PACKAGE"
+adb shell input keyevent 224
+adb shell wm dismiss-keyguard || true
+adb shell input keyevent 82
+adb shell settings put system screen_off_timeout 600000
 adb shell pm clear "$PACKAGE" >/dev/null
 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
 sleep 90

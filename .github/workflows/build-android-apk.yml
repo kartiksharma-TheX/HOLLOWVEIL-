@@ -3,13 +3,6 @@ name: HOLLOWVEIL Debug APK
 on:
   workflow_dispatch:
     inputs:
-      apk_log_check:
-        type: boolean
-        default: false
-      apk_runtime_test:
-        description: 'Temporary APK emulator catalog fetch test'
-        type: boolean
-        default: false
       bootstrap_layout_audit:
         description: 'Isolated bootstrap-only BuildLayout dry run (no content upload)'
         type: boolean
@@ -29,7 +22,7 @@ permissions:
 
 jobs:
   legal-preflight:
-    if: ${{ inputs.bootstrap_layout_audit != true && inputs.apk_runtime_test != true && inputs.apk_log_check != true }}
+    if: ${{ inputs.bootstrap_layout_audit != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:
@@ -273,62 +266,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/HOLLOWVEIL_debug_artifacts.zip --title "$GITHUB_REF_NAME" --generate-notes
-
-  apk-runtime-check:
-    if: ${{ inputs.apk_runtime_test == true }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    permissions:
-      actions: read
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: tools/ci/temporary_apk_runtime_test.sh
-          sparse-checkout-cone-mode: false
-      - name: Retrieve previously built APK artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: HOLLOWVEIL-Debug-APK
-          run-id: 50521654786
-          github-token: ${{ github.token }}
-          path: artifact
-      - name: Extract and validate requested APK
-        run: |
-          unzip -q artifact/HOLLOWVEIL_debug_artifacts.zip HOLLOWVEIL_debug.apk
-          echo 'b71fd07651c56fbcf402de5f69874d54286fc44901313ca802036560c0a5df24  HOLLOWVEIL_debug.apk' | sha256sum -c -
-          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr
-      - name: Enable hardware acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Install APK and inspect fresh-launch catalog UI
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: google_apis_playstore
-          arch: x86_64
-          profile: pixel_2
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash tools/ci/temporary_apk_runtime_test.sh
-
-  apk-runtime-log-summary:
-    if: ${{ inputs.apk_log_check == true }}
-    runs-on: ubuntu-latest
-    permissions:
-      actions: read
-    steps:
-      - name: Extract non-secret error lines
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api repos/${{ github.repository }}/actions/jobs/155904112410/logs > /tmp/runtime.log
-          python3 - <<'PYLOG'
-          import re
-          text = open('/tmp/runtime.log', errors='replace').read()
-          for line in text.splitlines():
-              if re.search(r'INSTALL_FAILED|Failure \[|adb: failed to install|No matching ABIs|Could not install|Error:|error:|APK test', line, re.I):
-                  print('::notice title=Emulator log::' + line[-600:])
-          PYLOG

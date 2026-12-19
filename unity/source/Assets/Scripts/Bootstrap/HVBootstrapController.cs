@@ -454,6 +454,10 @@ namespace HOLLOWVEIL.Bootstrap
 
         private void UpdateCatalogSummary()
         {
+            if (_catalog.packs == null || _catalog.packs.Count == 0)
+                SetStatus("No content packs available yet.");
+            else
+                SetStatus("Content catalog loaded.");
             long bytes = GetSelectedContentBytes();
             long free = GetAvailableStorageBytes();
             string freeText = free >= 0 ? FormatBytes(free) : "unknown";

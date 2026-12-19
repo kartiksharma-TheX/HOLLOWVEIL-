@@ -3,6 +3,10 @@ name: HOLLOWVEIL Debug APK
 on:
   workflow_dispatch:
     inputs:
+      inspect_artifact:
+        type: boolean
+        default: false
+        description: 'Temporary read-only APK artifact inspection'
       bootstrap_layout_audit:
         description: 'Isolated bootstrap-only BuildLayout dry run (no content upload)'
         type: boolean
@@ -22,7 +26,7 @@ permissions:
 
 jobs:
   legal-preflight:
-    if: ${{ inputs.bootstrap_layout_audit != true }}
+    if: ${{ inputs.bootstrap_layout_audit != true && inputs.inspect_artifact != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:
@@ -266,3 +270,50 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/HOLLOWVEIL_debug_artifacts.zip --title "$GITHUB_REF_NAME" --generate-notes
+
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download requested debug APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: HOLLOWVEIL-Debug-APK
+          run-id: 50519861754
+          github-token: ${{ github.token }}
+          path: artifact
+      - name: Inspect archive and report non-secret results
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, zipfile
+          from pathlib import Path
+          archive = Path('artifact/HOLLOWVEIL_debug_artifacts.zip')
+          with zipfile.ZipFile(archive) as z:
+              names = z.namelist()
+              print('::notice title=Artifact contents::' + ', '.join(names))
+              apks = [n for n in names if n.lower().endswith('.apk') and not n.endswith('/')]
+              if len(apks) != 1:
+                  raise SystemExit('Expected exactly one APK in archive')
+              name = apks[0]
+              h = hashlib.sha256()
+              size = 0
+              with z.open(name) as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b''):
+                      h.update(chunk)
+                      size += len(chunk)
+              print(f'::notice title=APK verification::name={name}; bytes={size}; sha256={h.hexdigest()}; under_100000000={size < 100000000}')
+              with z.open(name) as source, open('/tmp/hollowveil-apk.zip', 'wb') as dest:
+                  while chunk := source.read(1024 * 1024): dest.write(chunk)
+              with zipfile.ZipFile('/tmp/hollowveil-apk.zip') as apk:
+                  manifest = 'AndroidManifest.xml' in apk.namelist()
+                  print(f'::notice title=APK package::zip_valid=true; AndroidManifest.xml={manifest}')
+                  if not manifest: raise SystemExit('AndroidManifest.xml missing')
+              for n in names:
+                  if n.endswith(('build-size-report.txt', 'build-report.txt')):
+                      text = z.read(n).decode('utf-8', 'replace')
+                      for line in text.splitlines():
+                          if any(key in line.lower() for key in ('apk bytes:', 'apk sha-256:', 'apk target:', 'result:', 'build result', 'errors:', 'warnings:')):
+                              print('::notice title=Build report::' + line[:500])
+              if size >= 100000000: raise SystemExit('APK size target failed')
+          PY

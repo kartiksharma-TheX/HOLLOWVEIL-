@@ -3,6 +3,9 @@ name: HOLLOWVEIL Debug APK
 on:
   workflow_dispatch:
     inputs:
+      apk_log_check:
+        type: boolean
+        default: false
       apk_runtime_test:
         description: 'Temporary APK emulator catalog fetch test'
         type: boolean
@@ -26,7 +29,7 @@ permissions:
 
 jobs:
   legal-preflight:
-    if: ${{ inputs.bootstrap_layout_audit != true && inputs.apk_runtime_test != true }}
+    if: ${{ inputs.bootstrap_layout_audit != true && inputs.apk_runtime_test != true && inputs.apk_log_check != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:
@@ -328,3 +331,22 @@ jobs:
                 raise SystemExit('::error::Catalog version not observed by OCR; runtime fetch is unverified.')
             print('::notice title=APK runtime result::Fresh APK displayed the published catalog version and no-content status. Button enabled state and physical phone not verified by OCR.')
             PYSCREEN
+
+  apk-runtime-log-summary:
+    if: ${{ inputs.apk_log_check == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Extract non-secret error lines
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/jobs/155904112410/logs > /tmp/runtime.log
+          python3 - <<'PYLOG'
+          import re
+          text = open('/tmp/runtime.log', errors='replace').read()
+          for line in text.splitlines():
+              if re.search(r'INSTALL_FAILED|Failure \[|adb: failed to install|No matching ABIs|Could not install|Error:|error:|APK test', line, re.I):
+                  print('::notice title=Emulator log::' + line[-600:])
+          PYLOG

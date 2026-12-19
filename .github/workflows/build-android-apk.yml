@@ -282,6 +282,10 @@ jobs:
       actions: read
       contents: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/ci/temporary_apk_runtime_test.sh
+          sparse-checkout-cone-mode: false
       - name: Retrieve previously built APK artifact
         uses: actions/download-artifact@v4
         with:
@@ -308,8 +312,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: >-
-            bash -c 'adb install -r HOLLOWVEIL_debug.apk > /tmp/apk-install.log 2>&1 || { echo "::error title=APK install failed::$(tr "\\n" " " < /tmp/apk-install.log)"; exit 1; }; echo "::notice title=APK install::APK installed successfully"'
+          script: bash tools/ci/temporary_apk_runtime_test.sh
 
   apk-runtime-log-summary:
     if: ${{ inputs.apk_log_check == true }}

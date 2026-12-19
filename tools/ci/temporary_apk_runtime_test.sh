@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if ! adb install -r HOLLOWVEIL_debug.apk > /tmp/install.log 2>&1; then
+  echo "::error title=APK install failed::$(tr '\n' ' ' < /tmp/install.log | head -c 500)"
+  exit 1
+fi
+AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+PACKAGE="$($AAPT dump badging HOLLOWVEIL_debug.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+test -n "$PACKAGE"
+adb shell pm clear "$PACKAGE" >/dev/null
+adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+sleep 90
+adb exec-out screencap -p > /tmp/apk-screen.png
+tesseract /tmp/apk-screen.png /tmp/apk-screen 2>/dev/null
+python3 - <<'PY'
+import re
+text = open('/tmp/apk-screen.txt').read()
+norm = re.sub(r'[^a-z0-9]+', ' ', text.lower())
+print('::notice title=APK emulator OCR::' + ' '.join(text.split())[:700])
+if 'no content packs available yet' not in norm:
+    raise SystemExit('::error::No-content status not observed by OCR; runtime fetch unverified.')
+if 'bootstrap metadata only 1' not in norm:
+    raise SystemExit('::error::Catalog version not observed by OCR; runtime fetch unverified.')
+print('::notice title=APK runtime result::Fresh APK displayed published catalog version and no-content status. Button states and physical phone not verified.')
+PY

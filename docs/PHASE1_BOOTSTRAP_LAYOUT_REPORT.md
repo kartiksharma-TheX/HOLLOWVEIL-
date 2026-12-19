@@ -81,3 +81,21 @@ Actual log:
 The absence of a BuildLayout is now accepted **only** when the bootstrap has zero entries and a local scan finds no bundle files. The four Unity-executed classification cases also check that a nonzero entry or local bundle requires a layout, and a present layout is parsed. The content dependency validator remains separate and fail-closed; its 35 offline tests use synthetic inputs. Real content BuildLayout mapping is still unverified.
 
 The regular debug APK workflow is not gated on the optional layout diagnostic; the `bootstrap_layout_audit=true` run deliberately skipped the regular APK job to avoid building/uploading artifacts in this no-upload diagnostic. **No APK was built during this run.** Normal APK execution remains available in regular workflow mode; that mode was not run or retested here. Content-audit and publication jobs were not run; the upload gate remains closed. The Actions API reports zero artifacts; no HF or GitHub content upload or hosted-size recheck occurred.
+
+## Phase 1 handoff classification — diagnostic only
+
+Run `50356290753` is recorded as **NO_ADDRESSABLE_CONTENT**, not as a real BuildLayout verification and not as an APK artifact. Unity ran the empty-bootstrap diagnostic and its four classification checks; no BuildLayout was generated. The 35 offline synthetic tests are not Unity or real-content dependency tests. Real asset-to-bundle mapping remains unverified.
+
+No new APK is requested or built by this report update. If a new APK is needed, run the normal **HOLLOWVEIL Debug APK** workflow separately and report that run's measured APK size and SHA-256; do not reuse the diagnostic run as its artifact. No APK size or SHA-256 was measured in this diagnostic.
+
+**Content upload gate: CLOSED.** Before any real asset build, download or content upload, the requested prerequisites are an explicitly approved asset list and an actual BuildLayout/dependency audit. How to obtain the first real layout without a real asset build remains an unresolved sequencing blocker; do not bypass it. Never equate the empty-bootstrap diagnostic with approval to fetch or publish content. No host recheck was done during this report update.
+
+## Normal Debug APK bootstrap verification
+
+- [Normal Debug APK run 50519861754](https://github.com/kartiksharma-TheX/HOLLOWVEIL-/actions/runs/50519861754) built GitHub branch HEAD `bcad694d4617e250376b453130f2823116a6419d`: **success**. At invocation the sandbox's local Git HEAD was the older base `0824458`; the GitHub branch HEAD was verified and used. The local branch was then fast-forwarded without overwriting the working changes.
+- Legal preflight and Unity Android build passed. Report says `Result: Succeeded`, `Errors: 0`, `Warnings: 1`; warning details have not been independently examined. Diagnostic-only and tag-publication jobs were skipped.
+- `HOLLOWVEIL-Debug-APK` artifact contains `HOLLOWVEIL_debug_artifacts.zip`, which contains **`HOLLOWVEIL_debug.apk`**, `build-report.txt`, `build-size-report.txt`, and `Editor.log`. [Read-only inspection run 50520733336](https://github.com/kartiksharma-TheX/HOLLOWVEIL-/actions/runs/50520733336) downloaded the APK artifact to its GitHub runner, verified the APK is a valid ZIP containing `AndroidManifest.xml`, and independently streamed its byte count and SHA-256; it did not upload an artifact.
+- APK size: **86,237,503 bytes** (<100,000,000 bytes: PASS). SHA-256: `ad63c5c5a065c819406702de4d38eaa0bb02d09a7374bf5afe0787a271d0ac90`.
+- Direct artifact download from this sandbox failed with EOF at GitHub's artifact storage; the runner inspection succeeded instead. The ZIP artifact is retained for three days by the build workflow.
+- Physical phone test: **NOT PERFORMED**. No access to the user's phone. Status text, disabled buttons, installation and runtime behavior are **unverified**; build success does not establish them.
+- This is bootstrap-only, not a playable map, a 6 GB content proof, or a real content BuildLayout. Hosted content was not rechecked; the user's 0-byte statement is not an independent measurement. No game content download, content upload, or release tag was created; content publication gate remains closed. No Phase 2 work was started.

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "bootstrap-metadata-only-1",
+  "contentBaseUrls": [
+    "https://huggingface.co/datasets/YourXcalling/HOLLOWVEIL/resolve/main",
+    "https://github.com/kartiksharma-TheX/HOLLOWVEIL-/releases/download/hollowveil-content"
+  ],
+  "addressablesCatalog": null,
+  "packs": [],
+  "credits": []
+}

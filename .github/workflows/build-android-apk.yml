@@ -3,8 +3,8 @@ name: HOLLOWVEIL Debug APK
 on:
   workflow_dispatch:
     inputs:
-      metadata_catalog_test:
-        description: 'One-time empty metadata catalog publication'
+      apk_runtime_test:
+        description: 'Temporary APK emulator catalog fetch test'
         type: boolean
         default: false
       bootstrap_layout_audit:
@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   legal-preflight:
-    if: ${{ inputs.bootstrap_layout_audit != true && inputs.metadata_catalog_test != true }}
+    if: ${{ inputs.bootstrap_layout_audit != true && inputs.apk_runtime_test != true }}
     name: Block assets that are not cleared for shipping
     runs-on: ubuntu-latest
     steps:
@@ -271,63 +271,60 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/HOLLOWVEIL_debug_artifacts.zip --title "$GITHUB_REF_NAME" --generate-notes
 
-  metadata-catalog-once:
-    if: ${{ inputs.metadata_catalog_test == true }}
+  apk-runtime-check:
+    if: ${{ inputs.apk_runtime_test == true }}
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Retrieve previously built APK artifact
+        uses: actions/download-artifact@v4
         with:
-          lfs: false
-          sparse-checkout: unity/content/bootstrap-empty-catalog.json
-          sparse-checkout-cone-mode: false
-      - name: Require existing HF publishing secret
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          name: HOLLOWVEIL-Debug-APK
+          run-id: 50521654786
+          github-token: ${{ github.token }}
+          path: artifact
+      - name: Extract and validate requested APK
         run: |
-          if [ -z "$HF_TOKEN" ]; then
-            echo '::error::HF_TOKEN is not configured for this workflow; no publication attempted.'
-            exit 1
-          fi
-      - name: Install Hugging Face client
-        run: python3 -m pip install 'huggingface_hub>=0.28,<1'
-      - name: Publish only empty catalog and verify public response
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          unzip -q artifact/HOLLOWVEIL_debug_artifacts.zip HOLLOWVEIL_debug.apk
+          echo 'b71fd07651c56fbcf402de5f69874d54286fc44901313ca802036560c0a5df24  HOLLOWVEIL_debug.apk' | sha256sum -c -
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr
+      - name: Enable hardware acceleration
         run: |
-          python3 - <<'PYCAT'
-          import json, os, pathlib, sys, urllib.error, urllib.request
-          from huggingface_hub import HfApi
-          repo = 'YourXcalling/HOLLOWVEIL'
-          url = 'https://huggingface.co/datasets/YourXcalling/HOLLOWVEIL/resolve/main/catalog.json'
-          path = pathlib.Path('unity/content/bootstrap-empty-catalog.json')
-          data = path.read_bytes()
-          cat = json.loads(data)
-          expected = ['https://huggingface.co/datasets/YourXcalling/HOLLOWVEIL/resolve/main', 'https://github.com/kartiksharma-TheX/HOLLOWVEIL-/releases/download/hollowveil-content']
-          if set(cat) != {'schemaVersion','catalogVersion','contentBaseUrls','addressablesCatalog','packs','credits'} or cat['schemaVersion'] != 1 or cat['contentBaseUrls'] != expected or cat['packs'] != [] or cat['credits'] != [] or cat['addressablesCatalog'] is not None:
-              sys.exit('::error::Catalog is not the specifically authorized empty metadata payload.')
-          try:
-              api = HfApi(token=os.environ['HF_TOKEN'])
-              info = api.repo_info(repo_id=repo, repo_type='dataset', token=False)
-              if info.private:
-                  sys.exit('::error::Dataset is not public; refusing publication.')
-              files = api.list_repo_files(repo_id=repo, repo_type='dataset', revision=info.sha, token=False)
-              if 'catalog.json' in files:
-                  with urllib.request.urlopen(url, timeout=30) as response:
-                      old = json.load(response)
-                  if old.get('packs') != [] or old.get('addressablesCatalog') is not None or old.get('credits') != []:
-                      sys.exit('::error::Existing catalog is not empty metadata; refusing overwrite.')
-              api.upload_file(path_or_fileobj=data, path_in_repo='catalog.json', repo_id=repo, repo_type='dataset', revision='main', parent_commit=info.sha, commit_message='Publish empty bootstrap metadata catalog')
-              print('::notice title=Metadata publication::Uploaded only catalog.json; no bundles or assets.')
-              with urllib.request.urlopen(url + '?verify=bootstrap-metadata-only-1', timeout=30) as response:
-                  fetched = response.read(100000)
-                  status = response.status
-              if json.loads(fetched) != cat:
-                  sys.exit('::error::Public catalog differs from the intended metadata.')
-              print(f'::notice title=Public catalog verification::HTTP {status}; bytes={len(fetched)}; packs=0; addressablesCatalog=null; credits=0')
-          except SystemExit:
-              raise
-          except Exception as exc:
-              # Never include exception text, which may contain authentication headers or signed URLs.
-              print(f'::error::Metadata publication or verification failed ({type(exc).__name__}); no credentials shown.')
-              sys.exit(1)
-          PYCAT
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install APK and inspect fresh-launch catalog UI
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            echo '::notice title=APK test::Fresh emulator; installing exact ARM64 APK.'
+            adb install -r HOLLOWVEIL_debug.apk
+            AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
+            PACKAGE="$($AAPT dump badging HOLLOWVEIL_debug.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
+            test -n "$PACKAGE"
+            adb shell pm clear "$PACKAGE" >/dev/null
+            adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+            sleep 90
+            adb exec-out screencap -p > /tmp/apk-screen.png
+            tesseract /tmp/apk-screen.png /tmp/apk-screen 2>/dev/null
+            python3 - <<'PYSCREEN'
+            import re
+            text = open('/tmp/apk-screen.txt').read()
+            norm = re.sub(r'[^a-z0-9]+', ' ', text.lower())
+            print('::notice title=APK emulator OCR::' + ' '.join(text.split())[:700])
+            if 'no content packs available yet' not in norm:
+                raise SystemExit('::error::No-content status not observed by OCR; runtime fetch is unverified.')
+            if 'bootstrap metadata only 1' not in norm:
+                raise SystemExit('::error::Catalog version not observed by OCR; runtime fetch is unverified.')
+            print('::notice title=APK runtime result::Fresh APK displayed the published catalog version and no-content status. Button enabled state and physical phone not verified by OCR.')
+            PYSCREEN

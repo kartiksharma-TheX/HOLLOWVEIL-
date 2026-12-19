@@ -311,7 +311,10 @@ jobs:
           script: |
             set -euo pipefail
             echo '::notice title=APK test::Fresh emulator; installing exact ARM64 APK.'
-            adb install -r HOLLOWVEIL_debug.apk
+            if ! adb install -r HOLLOWVEIL_debug.apk > /tmp/install.log 2>&1; then
+              echo "::error title=APK install failed::$(tr '\n' ' ' < /tmp/install.log | head -c 500)"
+              exit 1
+            fi
             AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)"
             PACKAGE="$($AAPT dump badging HOLLOWVEIL_debug.apk | sed -n "s/^package: name='\([^']*\)'.*/\1/p")"
             test -n "$PACKAGE"
